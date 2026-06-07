@@ -186,7 +186,15 @@ class TestResult:
         assert response.status_code == 200
         data = response.json()
         assert isinstance(data, list)
-        for result in data:
+        assert len(data) >= 2
+        
+        results_response = client.get(
+            f"/api/v1/results/schedule/{schedule.id}",
+            headers=auth_headers
+        )
+        assert results_response.status_code == 200
+        finalized_results = results_response.json()
+        for result in finalized_results:
             assert result["status"] == "official"
 
     def test_generate_advancements(self, client, auth_headers, test_events, test_schedules, test_athletes, test_users):
